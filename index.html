@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoSync - Premium Audio Player</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-main);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+
+        .player-container { 
+            background-color: var(--card-bg); 
+            padding: 35px 30px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); 
+            text-align: center; 
+            width: 380px; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h2 { 
+            margin: 0 0 5px 0; 
+            font-size: 1.6rem; 
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .control-group { 
+            margin-bottom: 22px; 
+            text-align: left; 
+        }
+
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-size: 0.85rem;
+            font-weight: 600; 
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+        }
+        
+        /* Custom Styling for File Input Button */
+        .file-upload-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .custom-file-btn {
+            display: block;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .custom-file-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-color);
+        }
+
+        input[type="number"] { 
+            width: 100%; 
+            padding: 14px; 
+            box-sizing: border-box; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            background-color: rgba(0, 0, 0, 0.2);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-color);
+        }
+        
+        /* Timeline Range Design */
+        .timeline-container {
+            margin: 30px 0 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            width: 72%;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--accent-color);
+            height: 5px;
+            border-radius: 5px;
+        }
+
+        /* Buttons Design */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        button { 
+            flex: 1;
+            padding: 15px; 
+            border-radius: 14px; 
+            font-size: 1rem;
+            font-weight: 600;
+            border: none; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+        }
+
+        #playButton { 
+            background-color: var(--accent-color); 
+            color: #000; 
+        }
+        #playButton:hover:not(:disabled) { 
+            background-color: var(--accent-hover); 
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        #stopButton {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #stopButton:hover:not(:disabled) { 
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        button:disabled { 
+            opacity: 0.3;
+            cursor: not-allowed; 
+            box-shadow: none !important;
+        }
+
+        .status { 
+            margin-top: 25px; 
+            font-size: 0.85rem; 
+            color: var(--text-sub); 
+            line-height: 1.5; 
+            min-height: 40px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-container">
+        <h2>EchoSync</h2>
+        <div class="subtitle">Dual Overlay Player</div>
+        
+        <div class="control-group">
+            <label>AUDIO FILE</label>
+            <div class="file-upload-wrapper">
+                <div class="custom-file-btn" id="fileLabel">Choose Track</div>
+                <input type="file" id="fileInput" accept="audio/*">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>DELAY INTERVAL (SECONDS)</label>
+            <input type="number" id="delayInput" min="0" step="0.1" value="2">
+        </div>
+
+        <div class="timeline-container">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="timeline" value="0" min="0" max="100" disabled>
+            <span id="durationTime">0:00</span>
+        </div>
+
+        <div class="button-group">
+            <button id="playButton" disabled>Play</button>
+            <button id="stopButton" disabled>Stop</button>
+        </div>
+        
+        <div id="statusText" class="status">Select an audio file to begin.</div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileLabel = document.getElementById('fileLabel');
+        const delayInput = document.getElementById('delayInput');
+        const playButton = document.getElementById('playButton');
+        const stopButton = document.getElementById('stopButton');
+        const timeline = document.getElementById('timeline');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        const durationTimeDisplay = document.getElementById('durationTime');
+        const statusText = document.getElementById('statusText');
+
+        let audioDataUrl = null;
+        let delayTimeout = null;
+        
+        let audio1 = null;
+        let audio2 = null;
+        let isPlaying = false;
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return mins + ":" + (secs < 10 ? "0" : "") + secs;
+        }
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                resetPlayer();
+                audioDataUrl = null;
+                
+                fileLabel.textContent = file.name.length > 25 ? file.name.substring(0, 22) + "..." : file.name;
+                statusText.innerHTML = "Loading track into memory...";
+                playButton.disabled = true;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    audioDataUrl = e.target.result;
+                    
+                    playButton.disabled = false;
+                    statusText.innerHTML = "Track loaded successfully.";
+
+                    const tempAudio = new Audio(audioDataUrl);
+                    tempAudio.addEventListener('loadedmetadata', () => {
+                        durationTimeDisplay.textContent = formatTime(tempAudio.duration);
+                        timeline.max = Math.floor(tempAudio.duration);
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        playButton.addEventListener('click', () => {
+            if (!audioDataUrl) return;
+
+            resetPlayer();
+            isPlaying = true;
+
+            const delayInSeconds = parseFloat(delayInput.value) || 0;
+
+            audio1 = new Audio(audioDataUrl);
+            audio1.play();
+            
+            stopButton.disabled = false;
+            timeline.disabled = false;
+            statusText.innerHTML = "Playing Primary Track...";
+
+            audio1.addEventListener('timeupdate', () => {
+                if (!timeline.matches(':active')) { 
+                    timeline.value = Math.floor(audio1.currentTime);
+                    currentTimeDisplay.textContent = formatTime(audio1.currentTime);
+                }
+            });
+
+            audio1.addEventListener('ended', () => {
+                statusText.innerHTML = "Playback finished.";
+                resetPlayer();
+            });
+
+            delayTimeout = setTimeout(() => {
+                audio2 = new Audio(audioDataUrl);
+                audio2.play();
+                statusText.innerHTML = "Secondary Track active (Sync mode).";
+            }, delayInSeconds * 1000);
+        });
+
+        timeline.addEventListener('input', () => {
+            if (!isPlaying || !audio1) return;
+
+            const newTime = parseFloat(timeline.value);
+            const delayInSeconds = parseFloat(delayInput.value) || 0;
+
+            audio1.currentTime = newTime;
+            currentTimeDisplay.textContent = formatTime(newTime);
+
+            const audio2NewTime = newTime - delayInSeconds;
+
+            if (audio2NewTime >= 0) {
+                if (delayTimeout) {
+                    clearTimeout(delayTimeout);
+                    delayTimeout = null;
+                }
+                if (!audio2) {
+                    audio2 = new Audio(audioDataUrl);
+                }
+                audio2.currentTime = audio2NewTime;
+                
+                if (audio2.paused) audio2.play();
+                statusText.innerHTML = "Seeking... Both tracks synchronized.";
+            } else {
+                if (audio2) {
+                    audio2.pause();
+                    audio2 = null;
+                }
+                if (delayTimeout) clearTimeout(delayTimeout);
+
+                const remainingDelay = delayInSeconds - newTime;
+                statusText.innerHTML = "Seeking... Secondary track triggers in " + remainingDelay.toFixed(1) + "s.";
+
+                delayTimeout = setTimeout(() => {
+                    audio2 = new Audio(audioDataUrl);
+                    audio2.play();
+                    statusText.innerHTML = "Secondary Track active (Sync mode).";
+                }, remainingDelay * 1000);
+            }
+        });
+
+        stopButton.addEventListener('click', () => {
+            resetPlayer();
+            statusText.innerHTML = "Playback stopped.";
+        });
+
+        function resetPlayer() {
+            isPlaying = false;
+            if (audio1) { audio1.pause(); audio1 = null; }
+            if (audio2) { audio2.pause(); audio2 = null; }
+            if (delayTimeout) { clearTimeout(delayTimeout); delayTimeout = null; }
+            
+            timeline.value = 0;
+            timeline.disabled = true;
+            currentTimeDisplay.textContent = "0:00";
+            stopButton.disabled = true;
+        }
+    </script>
+</body>
+</html>
